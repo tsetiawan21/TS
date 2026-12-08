@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App Lock: it only learns which app came to the front. canRetrieveWindowContent is off, so it cannot read anything on the screen.
+     notificationTimeout must stay 0: with a delay Android keeps only the last event of each kind, and the event that says which app opened can be lost. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeViewScrolled"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:notificationTimeout="0"
+    android:description="@string/applock_service_description" />

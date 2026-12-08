@@ -1,0 +1,98 @@
+/* TS Tri-Wheel: Gothic Neon (v2.9). The only place TS uses colour; everything else stays monochrome (see ts.css).
+   RULES FOR THIS FILE
+   - No element selectors and no global rules, so any page can load it without changing a pixel of what it already has.
+     Every selector starts with .tw, apart from the custom properties on :root. scripts/check.mjs enforces this.
+   - Only new variable names (--bg-void, --c-virtue ...). The existing --bg --fg --card --dim --line are never set outside .tw.
+   - Loaded by ts.css (Today, Coach, Cash) and directly by the hub and Forge, which have their own stylesheets.
+   Colours come in pairs: the ink of a circle (gold, crimson, violet) and its glow (cyan, toxic green, ice blue). */
+
+:root{
+  --bg-void:#000000;--surface-card:#0a0a0c;--border-ink:#ffffff;
+  --c-virtue:#ffd700;--glow-virtue:#00f0ff;
+  --c-sin:#ff2a55;--glow-sin:#39ff14;
+  --c-factor:#9d4edd;--glow-factor:#4cc9f0;
+  --tw-dim:#9b9ba6;--tw-soft:#d4d4da;--tw-line:#26262c;--tw-line2:#3a3a44;--tw-fill:#121216;
+}
+
+/* the Gothic scope: pure OLED black whatever the system theme is. The existing tokens are re-pointed INSIDE it,
+   so the existing .card .btn .chip .seg .bar look right in here without touching their rules. */
+.tw{--bg:var(--bg-void);--card:var(--surface-card);--fg:var(--border-ink);--dim:var(--tw-dim);--line:var(--tw-line);--fill:var(--tw-fill);--on:#000;--shadow:none;
+  --c:var(--c-virtue);--g:var(--glow-virtue);color-scheme:dark;background:var(--bg-void);color:var(--border-ink)}
+.tw-c-virtue{--c:var(--c-virtue);--g:var(--glow-virtue)}
+.tw-c-sin{--c:var(--c-sin);--g:var(--glow-sin)}
+.tw-c-factor{--c:var(--c-factor);--g:var(--glow-factor)}
+
+/* ---------- the wheel (an inline SVG; viewBox 0 0 400 400, centre 200,200) ---------- */
+.tw-wheel{display:block;width:100%;max-width:430px;height:auto;margin:0 auto;overflow:visible;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+/* a double line is a thick coloured stroke with a thinner black one drawn over it */
+.tw-ring-o,.tw-link-o{fill:none;stroke:var(--c);stroke-width:5;opacity:.8}
+.tw-ring-i,.tw-link-i{fill:none;stroke:var(--bg-void);stroke-width:2.6}
+.tw-link-o,.tw-link-i{stroke-linecap:round}
+.tw-core{fill:var(--bg-void);stroke:var(--border-ink);stroke-width:1.2}
+.tw-emblem{fill:none;stroke:var(--border-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tw-emblem-solid{fill:var(--border-ink);stroke:none}
+.tw-score{fill:var(--border-ink);font-size:15px;font-weight:800;text-anchor:middle;font-variant-numeric:tabular-nums}
+.tw-band{fill:var(--tw-dim);font-size:8.5px;font-weight:700;letter-spacing:.16em;text-anchor:middle;text-transform:uppercase}
+
+/* a node: --lv (0..1, set per node from the live score) sets how hard it glows */
+.tw-node{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 calc(1px + var(--lv,0) * 11px) var(--g))}
+.tw-nb{fill:var(--bg-void);stroke:var(--c);stroke-width:5}
+.tw-nk{fill:none;stroke:var(--bg-void);stroke-width:2.6}
+.tw-ico{fill:none;stroke:var(--border-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tw-nl{fill:var(--tw-dim);font-size:9.5px;font-weight:700;letter-spacing:.07em;text-anchor:middle;text-transform:uppercase}
+.tw-nv{fill:var(--c);font-size:9.5px;font-weight:800;text-anchor:middle;font-variant-numeric:tabular-nums}
+.tw-node:focus-visible .tw-nb,.tw-node.is-on .tw-nb{stroke-width:7}
+.tw-node.is-on{filter:drop-shadow(0 0 14px var(--g))}
+.tw-node.is-on .tw-nl{fill:var(--border-ink)}
+.tw-node.is-hot,.tw-node[data-tier="4"]{animation:tw-pulse 2.2s ease-in-out 3}
+.tw-node[data-tier="4"]{animation-iteration-count:infinite}
+
+/* the three-circle selector */
+.tw-tabs{display:flex;gap:8px;max-width:430px;margin:0 auto 14px}
+.tw-tab{flex:1;height:40px;border-radius:12px;border:1px solid var(--tw-line);background:transparent;color:var(--tw-dim);font-weight:700;font-size:12.5px;letter-spacing:.03em;text-align:center}
+.tw-tab.on{border-color:var(--c);color:var(--c);box-shadow:0 0 16px -4px var(--g),inset 0 0 0 1px var(--bg-void)}
+
+/* ---------- the bottom sheet that opens when a node is tapped ---------- */
+.tw-sheet-back{position:fixed;left:0;right:0;top:0;bottom:0;z-index:60;background:rgba(0,0,0,.68);opacity:0;pointer-events:none;transition:opacity .22s}
+.tw-sheet-back.on{opacity:1;pointer-events:auto}
+.tw-sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:560px;max-height:84%;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--surface-card);color:var(--border-ink);border:1px solid var(--c);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -12px 44px -14px var(--g);
+  padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(106%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+.tw-sheet.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.tw-grab{width:42px;height:4px;border-radius:4px;background:var(--tw-line2);margin:2px auto 16px}
+.tw-head{display:flex;align-items:center;gap:14px}
+.tw-badge{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--c);box-shadow:0 0 0 3px var(--bg-void),0 0 0 4px var(--c),0 0 18px -2px var(--g)}
+.tw-badge svg{width:28px;height:28px}
+.tw-kicker{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.tw-title{margin:2px 0 0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.tw-big{margin-top:16px;font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--c);text-shadow:0 0 22px var(--g);font-variant-numeric:tabular-nums}
+.tw-big small{margin-left:6px;font-size:15px;font-weight:600;letter-spacing:0;color:var(--tw-dim);text-shadow:none}
+.tw-tier{margin-top:6px;font-size:12.5px;font-weight:700}
+.tw-meter{height:8px;margin-top:12px;border-radius:8px;background:var(--tw-fill);border:1px solid var(--tw-line);overflow:hidden}
+.tw-meter i{display:block;height:100%;width:calc(var(--v,0) * 1%);border-radius:8px;background:var(--c);box-shadow:0 0 12px var(--g);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.tw-lore{margin:16px 0 0;color:var(--tw-soft);font-size:14.5px;line-height:1.5}
+.tw-sec{margin:22px 0 6px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tw-dim)}
+.tw-log{list-style:none;margin:0;padding:0}
+.tw-log li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-top:1px solid var(--tw-line);font-size:13.5px}
+.tw-log li:first-child{border-top:0}
+.tw-log small{display:block;margin-top:2px;color:var(--tw-dim);font-size:11.5px}
+.tw-d{flex:none;font-weight:800;font-variant-numeric:tabular-nums;color:var(--c)}
+.tw-d.dn{color:var(--border-ink)}
+.tw-empty{padding:6px 0;color:var(--tw-dim);font-size:13.5px}
+.tw-launch{display:block;width:100%;height:50px;margin-top:22px;border-radius:14px;border:1px solid var(--c);background:var(--bg-void);color:var(--border-ink);
+  font-weight:800;font-size:15px;letter-spacing:.02em;text-align:center;box-shadow:inset 0 0 0 1px var(--bg-void),0 0 18px -4px var(--g)}
+.tw-launch:active{opacity:.75}
+
+/* ---------- a Sin as a Forge boss: HP follows the Sin score, the weakness is its opposite Virtue ---------- */
+/* (meters are a solid ink colour with the glow around them: a gradient into green would read as "healthy" on a sin) */
+.tw-boss{padding:16px;border-radius:18px;border:1px solid var(--c-sin);background:var(--surface-card);color:var(--border-ink);box-shadow:0 0 22px -10px var(--glow-sin)}
+.tw-boss-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tw-hp{height:10px;margin-top:10px;border-radius:10px;background:var(--tw-fill);border:1px solid var(--tw-line);overflow:hidden}
+.tw-hp i{display:block;height:100%;width:calc(var(--hp,100) * 1%);border-radius:10px;background:var(--c-sin);box-shadow:0 0 12px var(--glow-sin);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.tw-buffs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tw-buff{padding:4px 10px;border-radius:999px;border:1px solid var(--tw-line2);color:var(--border-ink);font-size:11.5px;font-weight:700}
+.tw-buff.weak{border-color:var(--c-virtue);color:var(--c-virtue)}
+.tw-buff.rage{border-color:var(--c-sin);color:var(--c-sin)}
+
+@keyframes tw-pulse{0%,100%{filter:drop-shadow(0 0 calc(1px + var(--lv,0) * 11px) var(--g))}50%{filter:drop-shadow(0 0 19px var(--g))}}
+@media(prefers-reduced-motion:reduce){.tw-node,.tw-sheet,.tw-sheet-back,.tw-meter i,.tw-hp i{animation:none!important;transition:none!important}}
